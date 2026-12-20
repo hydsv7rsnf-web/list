@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noura and Bassem's list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#F3F1FB;
+  --ink:#221F2E;
+  --ink-soft:#5B5770;
+  --card-bg:#FFFFFF;
+  --line:#E3DFF2;
+  --accent:#6C5CE7;
+  --accent-ink:#FFFFFF;
+  --danger:#E6553F;
+  --font-display:'Fredoka','Baloo 2',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#1C1927; --ink:#F4F2FC; --ink-soft:#B4AECF; --card-bg:#272233;
+    --line:#3A3448; --accent:#A796FF; --accent-ink:#201A33; --danger:#FF8C76;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html,body{height:100%;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 4rem max(16px,env(safe-area-inset-left,0px));
+  font-size:16px;line-height:1.5;
+}
+button{font-family:var(--font-body);}
+input{font-family:var(--font-body);}
+.hidden{display:none !important;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+/* ---------- gate screen ---------- */
+#gate{max-width:420px;margin:0 auto;padding-top:3rem;}
+#gate .mark{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+#gate .mark svg{width:24px;height:24px;color:var(--danger);}
+#gate h1{font-family:var(--font-display);font-weight:600;font-size:1.8rem;margin:0;}
+#gate p{color:var(--ink-soft);margin:.4rem 0 1.6rem;}
+.gate-card{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:1.2rem;margin-bottom:1rem;}
+.gate-card h2{font-family:var(--font-display);font-weight:600;font-size:1.05rem;margin:0 0 .3rem;}
+.gate-card p{font-size:.85rem;color:var(--ink-soft);margin:0 0 .8rem;}
+.btn{font-family:var(--font-body);font-size:.9rem;border-radius:999px;padding:.6rem 1.1rem;cursor:pointer;border:none;}
+.btn--primary{background:var(--accent);color:var(--accent-ink);}
+.btn--primary:hover{filter:brightness(1.08);}
+.btn--ghost{background:none;color:var(--ink-soft);border:1px solid var(--line);}
+.btn--ghost:hover{background:var(--line);color:var(--ink);}
+.gate-row{display:flex;gap:8px;}
+.gate-row input{flex:1;min-width:0;padding:.6rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:.9rem;}
+#gate-error{color:var(--danger);font-size:.82rem;margin-top:.6rem;min-height:1.2em;}
+
+/* ---------- top bar ---------- */
+#topbar{display:flex;align-items:center;gap:8px;padding:1.1rem 0 .2rem;max-width:720px;margin:0 auto;}
+#title-view{display:flex;align-items:center;gap:6px;cursor:pointer;background:none;border:none;padding:2px 4px;border-radius:8px;}
+#title-view:hover{background:var(--line);}
+#title-view span{font-family:var(--font-display);font-weight:600;font-size:1.5rem;color:var(--ink);}
+#title-view i{font-size:13px;color:var(--ink-soft);}
+#title-edit{font-family:var(--font-display);font-weight:600;font-size:1.5rem;border:1px solid var(--accent);border-radius:8px;padding:2px 8px;background:var(--card-bg);color:var(--ink);}
+#share-btn{margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--ink-soft);cursor:pointer;}
+#share-btn:hover{background:var(--line);}
+#share-btn i{font-size:14px;}
+.tagline{color:var(--ink-soft);font-size:.92rem;margin:0 0 1.1rem;max-width:720px;margin-inline:auto;padding:0;}
+
+#sync-banner{max-width:720px;margin:0 auto 1rem;background:var(--bg-warn,#FFF3CD);border-radius:12px;padding:.6rem .9rem;font-size:.82rem;display:flex;align-items:center;gap:8px;color:#6b5400;}
+#sync-banner.err{background:#FBE1DC;color:#7a2a18;}
+#sync-banner button{margin-left:auto;font-size:.78rem;}
+
+/* ---------- share panel ---------- */
+#share-panel{max-width:720px;margin:0 auto 1rem;background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:1rem 1.2rem;}
+#share-panel h3{font-family:var(--font-display);font-size:1rem;margin:0 0 .4rem;font-weight:600;}
+#share-panel p{font-size:.85rem;color:var(--ink-soft);margin:0 0 .8rem;}
+#sync-code{font-family:ui-monospace,monospace;font-size:1.05rem;letter-spacing:.06em;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;display:inline-flex;align-items:center;gap:10px;}
+
+/* ---------- main app ---------- */
+#app-wrap{max-width:720px;margin:0 auto;}
+
+.capture{display:flex;gap:8px;margin-bottom:1.5rem;}
+#capture-input{flex:1;min-width:0;padding:.75rem 1.1rem;border-radius:999px;border:1px solid var(--line);background:var(--card-bg);color:var(--ink);font-size:1rem;}
+#capture-input::placeholder{color:var(--ink-soft);}
+#capture-add{background:var(--accent);color:var(--accent-ink);border:none;border-radius:999px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+#capture-add svg{width:20px;height:20px;}
+#capture-add:hover{filter:brightness(1.08);}
+
+#unsorted{border-radius:16px;padding:.9rem 1rem;margin-bottom:1.8rem;background:#FF9F40;}
+:root[data-dark] #unsorted, @media (prefers-color-scheme:dark){ }
+#unsorted .head{font-family:var(--font-display);font-weight:600;font-size:.92rem;color:#4A2900;margin-bottom:.6rem;display:flex;align-items:center;gap:6px;}
+#unsorted .hint{font-weight:400;font-size:.74rem;color:#4A2900;opacity:.75;}
+#unsorted-items{display:flex;flex-wrap:wrap;gap:10px;}
+.note{background:#fff;border-radius:10px;padding:.55rem .8rem;font-size:.85rem;color:#2b2b2b;touch-action:none;user-select:none;cursor:grab;max-width:220px;overflow-wrap:anywhere;border:1px solid rgba(0,0,0,.06);}
+.note:active{cursor:grabbing;}
+.note.dragging{position:fixed;z-index:999;pointer-events:none;box-shadow:none;transform:scale(1.06) rotate(-2deg);opacity:.96;}
+.note .fallback-row{display:none;margin-top:6px;flex-wrap:wrap;gap:4px;}
+.note.show-fallback .fallback-row{display:flex;}
+.chip-mini{border:none;border-radius:999px;padding:3px 9px;font-size:.68rem;color:#fff;cursor:pointer;}
+.note-discard{border:none;background:none;color:#00000088;font-size:.68rem;cursor:pointer;padding:3px 6px;}
+#unsorted-empty{color:#4A2900;opacity:.7;font-size:.82rem;font-style:italic;}
+
+#board{position:relative;display:flex;flex-wrap:wrap;gap:22px 18px;padding:.4rem .2rem 2rem;}
+.cat-card{border-radius:14px;padding:.9rem 1rem;width:min(260px,46%);flex:1 1 220px;position:relative;transition:box-shadow .15s;}
+.cat-card.drop-hover{outline:3px dashed rgba(0,0,0,.35);outline-offset:3px;}
+.cat-card .head{display:flex;align-items:center;gap:6px;margin-bottom:.5rem;}
+.cat-card .name{font-family:var(--font-display);font-weight:600;font-size:1rem;flex:1;min-width:0;overflow-wrap:anywhere;}
+.cat-card .count{font-size:.72rem;background:rgba(255,255,255,.35);padding:2px 9px;border-radius:999px;flex-shrink:0;}
+.cat-card .del{background:none;border:none;opacity:.8;cursor:pointer;padding:4px;border-radius:8px;display:flex;flex-shrink:0;}
+.cat-card .del:hover{background:rgba(255,255,255,.3);opacity:1;}
+.cat-card .del svg{width:15px;height:15px;}
+.cat-card .items{display:flex;flex-direction:column;gap:6px;min-height:28px;}
+.cat-card .item-row{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.55);border-radius:8px;padding:5px 8px;font-size:.82rem;}
+.cat-card .item-row span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.cat-card .item-row button{background:none;border:none;cursor:pointer;padding:3px;border-radius:6px;display:flex;opacity:.75;}
+.cat-card .item-row button:hover{background:rgba(255,255,255,.6);opacity:1;}
+.cat-card .item-row svg{width:13px;height:13px;}
+.cat-card .empty{font-size:.78rem;opacity:.75;font-style:italic;}
+.cat-card .confirm{background:rgba(0,0,0,.18);border-radius:8px;padding:.5rem .6rem;font-size:.76rem;margin-top:.4rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.cat-card .confirm button{font-size:.72rem;padding:.3rem .7rem;}
+
+.cat-add{border:2px dashed var(--line);border-radius:14px;min-height:92px;width:min(260px,46%);flex:1 1 220px;display:flex;align-items:center;justify-content:center;}
+.cat-add__btn{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink-soft);font-size:.85rem;padding:1rem;width:100%;text-align:center;box-sizing:border-box;}
+.cat-add__btn:hover{color:var(--accent);}
+.cat-add__btn svg{width:18px;height:18px;}
+.cat-add__form{display:flex;flex-direction:column;gap:8px;padding:12px;width:100%;box-sizing:border-box;}
+.cat-add__form input{padding:.55rem .75rem;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:.9rem;}
+.cat-add__form .row{display:flex;gap:8px;}
+
+#confetti-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;}
+@media (prefers-reduced-motion:reduce){ #confetti-canvas{display:none;} }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<div id="gate">
+  <h2 class="sr-only">Set up or join your shared Noura and Bassem's list</h2>
+  <div class="mark">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7 16.9 3.5 13.6 3.5 9.9 3.5 7.2 5.6 5 8.3 5c1.5 0 2.9.7 3.7 1.9C12.8 5.7 14.2 5 15.7 5c2.7 0 4.8 2.2 4.8 4.9 0 3.7-3.5 7-7.7 10.4-.2.2-.5.3-.8.3Z"/></svg>
+    <h1>Noura and Bassem's list</h1>
+  </div>
+  <p>A shared list, just between the two of you. No account needed.</p>
+
+  <div class="gate-card">
+    <h2>Start a new list</h2>
+    <p>Creates a fresh shared list and gives you a code to send your partner.</p>
+    <button class="btn btn--primary" id="btn-start-new">Start a new list</button>
+  </div>
+
+  <div class="gate-card">
+    <h2>Join a list</h2>
+    <p>Enter the code your partner sent you.</p>
+    <div class="gate-row">
+      <input type="text" id="join-code" placeholder="Paste the code here" autocomplete="off">
+      <button class="btn btn--primary" id="btn-join">Join</button>
+    </div>
+    <div id="gate-error"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div id="topbar">
+    <button id="title-view" type="button" aria-label="Rename list">
+      <span id="title-text">Noura and Bassem's list</span>
+      <i class="ti" aria-hidden="true">&#9998;</i>
+    </button>
+    <input id="title-edit" type="text" class="hidden">
+    <button id="share-btn" type="button">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>
+      Share
+    </button>
+  </div>
+  <p class="tagline">Type anything. Drag it onto a pile. Both of you see it live.</p>
+
+  <div id="sync-banner" class="hidden" role="status"></div>
+
+  <div id="share-panel" class="hidden">
+    <h3>Share this list</h3>
+    <p>Send this link to your partner. They can open it directly on their phone — no file or account needed.</p>
+    <div id="sync-code"></div>
+  </div>
+
+  <div id="app-wrap">
+    <form class="capture" id="capture-form">
+      <label for="capture-input" class="sr-only">Add something to the list</label>
+      <input id="capture-input" type="text" placeholder="Kyoto, a song, a book..." autocomplete="off">
+      <button type="submit" id="capture-add" aria-label="Add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </form>
+
+    <div id="unsorted">
+      <div class="head">Unsorted <span class="hint">— drag onto a pile, or tap and hold for options</span></div>
+      <div id="unsorted-items"></div>
+      <div id="unsorted-empty" class="hidden">Nothing waiting to be filed.</div>
+    </div>
+
+    <div id="board"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+"use strict";
+
+var SUPABASE_URL = "https://bmhmhzdixfejdrspughz.supabase.co";
+var SUPABASE_KEY = "sb_publishable_Yz24GYY5o7Up8OVKiWfh0w_ajwYikjr";
+var TABLE = "yalla_lists";
+var LS_LIST_KEY = "yalla_list_id";
+var LS_CACHE_KEY_PREFIX = "yalla_cache_";
+
+var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var PALETTE = [
+  { bg:"#FFD23F", text:"#5C4400" },
+  { bg:"#3DDC97", text:"#00402A" },
+  { bg:"#FF5C7A", text:"#5C0016" },
+  { bg:"#6C8CFF", text:"#FFFFFF" },
+  { bg:"#B06CFF", text:"#FFFFFF" },
+  { bg:"#2BC4C0", text:"#003330" },
+  { bg:"#FF6B5E", text:"#4A0E07" },
+  { bg:"#FF8FD6", text:"#5C0033" }
+];
+var ROTATIONS = [-6,5,-4,6,-5,4,-7,7];
+
+function colorFor(idx){ return PALETTE[((idx % PALETTE.length)+PALETTE.length) % PALETTE.length]; }
+function rotFor(idx){ return ROTATIONS[((idx % ROTATIONS.length)+ROTATIONS.length) % ROTATIONS.length]; }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+function defaultState(){
+  var now = Date.now();
+  return {
+    title: "Noura and Bassem's list",
+    categories: [
+      { id:"places", name:"Places", createdAt: now+1 },
+      { id:"adventures", name:"Adventures", createdAt: now+2 },
+      { id:"aghany", name:"Aghany", createdAt: now+3 },
+      { id:"things-we-like", name:"Things we like", createdAt: now+4 }
+    ],
+    items: []
+  };
+}
+
+var listId = null;
+var state = null;
+var realtimeChannel = null;
+var dragging = null;
+var syncOk = true;
+var booted = false;
+var writing = false;
+
+function cacheKey(){ return LS_CACHE_KEY_PREFIX + listId; }
+function saveCache(){
+  try { if (listId && state) localStorage.setItem(cacheKey(), JSON.stringify(state)); } catch(e){}
+}
+function loadCache(){
+  try {
+    var v = listId ? localStorage.getItem(cacheKey()) : null;
+    return v ? JSON.parse(v) : null;
+  } catch(e){ return null; }
+}
+
+function setListId(id){
+  listId = String(id);
+  try { localStorage.setItem(LS_LIST_KEY, listId); } catch(e){}
+}
+
+function listUrl(){
+  return window.location.origin + window.location.pathname + "?list=" + encodeURIComponent(listId);
+}
+
+function updateUrl(){
+  try {
+    var u = new URL(window.location.href);
+    u.searchParams.set("list", listId);
+    window.history.replaceState({}, "", u.toString());
+  } catch(e){}
+}
+
+function showBanner(msg, isErr){
+  var b = document.getElementById("sync-banner");
+  b.textContent = "";
+  var span = document.createElement("span");
+  span.textContent = msg;
+  b.appendChild(span);
+  if (isErr){
+    var retry = document.createElement("button");
+    retry.className = "btn btn--ghost";
+    retry.textContent = "Retry";
+    retry.type = "button";
+    retry.addEventListener("click", refreshFromRemote);
+    b.appendChild(retry);
+  }
+  b.className = isErr ? "err" : "";
+  b.classList.remove("hidden");
+}
+function hideBanner(){ document.getElementById("sync-banner").classList.add("hidden"); }
+
+function markSyncOk(ok){
+  if (ok === syncOk) return;
+  syncOk = ok;
+  if (ok) hideBanner();
+  else showBanner("Can't reach the shared list right now. Your changes are saved here and will sync once it's back.", true);
+}
+
+function setGateError(msg){
+  document.getElementById("gate-error").textContent = msg || "";
+}
+
+async function createRemoteList(){
+  var fresh = defaultState();
+  var result = await supabase.from(TABLE).insert({state:fresh}).select("id").single();
+  if (result.error) throw result.error;
+  return { id: result.data.id, state: fresh };
+}
+
+async function getRemoteList(id){
+  var result = await supabase.from(TABLE).select("state").eq("id", id).single();
+  if (result.error) throw result.error;
+  return normalizeState(result.data.state);
+}
+
+async function saveRemoteList(){
+  if (!listId || !state) return;
+  writing = true;
+  var result = await supabase.from(TABLE)
+    .update({state:state, updated_at:new Date().toISOString()})
+    .eq("id", listId);
+  writing = false;
+  if (result.error) throw result.error;
+}
+
+function subscribeToList(){
+  if (!listId) return;
+  if (realtimeChannel) {
+    try { supabase.removeChannel(realtimeChannel); } catch(e){}
+  }
+
+  realtimeChannel = supabase.channel("yalla-list-" + listId)
+    .on("postgres_changes", {
+      event:"UPDATE",
+      schema:"public",
+      table:TABLE,
+      filter:"id=eq." + listId
+    }, function(payload){
+      if (writing || dragging) return;
+      var incoming = normalizeState(payload.new && payload.new.state);
+      var current = state ? JSON.stringify(state) : null;
+      if (JSON.stringify(incoming) !== current) {
+        state = incoming;
+        saveCache();
+        render();
+      }
+      markSyncOk(true);
+    })
+    .on("postgres_changes", {
+      event:"DELETE",
+      schema:"public",
+      table:TABLE,
+      filter:"id=eq." + listId
+    }, function(){
+      showBanner("This shared list no longer exists.", true);
+    })
+    .subscribe(function(status){
+      if (status === "SUBSCRIBED") markSyncOk(true);
+    });
+}
+
+function initGate(){
+  var params = new URLSearchParams(window.location.search);
+  var fromUrl = params.get("list");
+  var saved = null;
+  try { saved = localStorage.getItem(LS_LIST_KEY); } catch(e){}
+
+  if (fromUrl){
+    setListId(fromUrl);
+    bootApp(false, true);
+    return;
+  }
+
+  if (saved){
+    setListId(saved);
+    bootApp();
+    return;
+  }
+
+  document.getElementById("btn-start-new").addEventListener("click", async function(){
+    this.disabled = true;
+    this.textContent = "Creating...";
+    setGateError("");
+    try {
+      var created = await createRemoteList();
+      setListId(created.id);
+      state = created.state;
+      saveCache();
+      updateUrl();
+      bootApp(true, false);
+    } catch(e) {
+      setGateError("Couldn't create a list right now. Check your connection and try again.");
+      this.disabled = false;
+      this.textContent = "Start a new list";
+    }
+  });
+
+  document.getElementById("btn-join").addEventListener("click", async function(){
+    var code = document.getElementById("join-code").value.trim();
+    setGateError("");
+    if (!code){ setGateError("Enter a list code or link first."); return; }
+
+    var id = code;
+    try {
+      if (code.indexOf("http") === 0) {
+        var u = new URL(code);
+        id = u.searchParams.get("list") || "";
+      }
+    } catch(e){}
+
+    if (!id){ setGateError("That doesn't look like a valid list link or code."); return; }
+
+    this.disabled = true;
+    try {
+      var remote = await getRemoteList(id);
+      setListId(id);
+      state = remote;
+      saveCache();
+      updateUrl();
+      bootApp(false, false);
+    } catch(e) {
+      setGateError("Couldn't find that shared list. Double-check the link or code.");
+      this.disabled = false;
+    }
+  });
+}
+
+function normalizeState(data){
+  if (!data || typeof data !== "object") return defaultState();
+  if (!Array.isArray(data.categories)) data.categories = [];
+  if (!Array.isArray(data.items)) data.items = [];
+  if (typeof data.title !== "string" || !data.title) data.title = "Noura and Bassem's list";
+  return data;
+}
+
+async function refreshFromRemote(){
+  if (!listId) return;
+  try {
+    var normalized = await getRemoteList(listId);
+    markSyncOk(true);
+    if (dragging) return;
+    var incoming = JSON.stringify(normalized);
+    var current = state ? JSON.stringify(state) : null;
+    if (incoming !== current){
+      state = normalized;
+      saveCache();
+      render();
+    }
+  } catch(e) {
+    markSyncOk(false);
+  }
+}
+
+async function pushState(){
+  saveCache();
+  render();
+  try {
+    await saveRemoteList();
+    markSyncOk(true);
+  } catch(e) {
+    writing = false;
+    markSyncOk(false);
+  }
+}
+
+function bootApp(justCreated){
+  if (booted) return;
+  booted = true;
+  document.getElementById("gate").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+
+  if (!state){
+    var cached = loadCache();
+    if (cached) state = normalizeState(cached);
+  }
+
+  if (state) render();
+
+  document.getElementById("sync-code").textContent = listUrl();
+  if (justCreated) document.getElementById("share-panel").classList.remove("hidden");
+
+  wireAppEvents();
+  refreshFromRemote();
+  subscribeToList();
+
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) refreshFromRemote();
+  });
+}
+
+/* ---------- mutations ---------- */
+function addItem(text){
+  state.items.push({ id: uid(), text: text, categoryId: null, createdAt: Date.now() });
+  pushState();
+}
+function assignItem(itemId, categoryId){
+  var it = state.items.find(function(i){ return i.id === itemId; });
+  if (!it) return;
+  it.categoryId = categoryId;
+  pushState();
+}
+function deleteItem(itemId){
+  state.items = state.items.filter(function(i){ return i.id !== itemId; });
+  pushState();
+}
+function addCategory(name){
+  state.categories.push({ id: uid(), name: name, createdAt: Date.now() });
+  pushState();
+}
+function deleteCategory(catId){
+  state.categories = state.categories.filter(function(c){ return c.id !== catId; });
+  state.items.forEach(function(i){ if (i.categoryId === catId) i.categoryId = null; });
+  pushState();
+}
+function renameList(name){
+  state.title = name || "Noura and Bassem's list";
+  pushState();
+}
+
+/* ---------- confetti ---------- */
+function burstConfetti(){
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var canvas = document.getElementById("confetti-canvas");
+  var ctx = canvas.getContext("2d");
+  var dpr = window.devicePixelRatio || 1;
+  function size(){
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size();
+  var colors = PALETTE.map(function(p){ return p.bg; });
+  var pieces = [];
+  var count = 140;
+  for (var i=0;i<count;i++){
+    pieces.push({
+      x: Math.random()*window.innerWidth,
+      y: -20 - Math.random()*window.innerHeight*0.5,
+      w: 5+Math.random()*6,
+      h: 7+Math.random()*8,
+      vy: 2+Math.random()*3,
+      vx: (Math.random()-0.5)*2.2,
+      rot: Math.random()*Math.PI*2,
+      vr: (Math.random()-0.5)*0.25,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      shape: Math.random() > 0.5 ? "rect" : "circle"
+    });
+  }
+  var start = performance.now();
+  var duration = 3200;
+  var resizeHandler = size;
+  window.addEventListener("resize", resizeHandler);
+  function frame(now){
+    var elapsed = now - start;
+    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    var fadeStart = duration - 700;
+    var alpha = elapsed > fadeStart ? Math.max(0, 1 - (elapsed-fadeStart)/700) : 1;
+    pieces.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.y > window.innerHeight + 30) { p.y = -20; p.x = Math.random()*window.innerWidth; }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === "rect"){
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0,0,p.w/2,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+    if (elapsed < duration){
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      window.removeEventListener("resize", resizeHandler);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- render ---------- */
+var confirmingCategoryId = null;
+var addingCategory = false;
+
+function el(tag, attrs, kids){
+  attrs = attrs || {};
+  var e = document.createElement(tag);
+  for (var k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k === "text") e.textContent = attrs[k];
+    else if (k.indexOf("on") === 0 && typeof attrs[k] === "function") e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  (kids||[]).forEach(function(c){ if (c!=null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return e;
+}
+
+function render(){
+  if (!state) return;
+  document.getElementById("title-text").textContent = state.title;
+  document.title = state.title;
+  document.getElementById("sync-code").textContent = listUrl();
+
+  var unsorted = state.items.filter(function(i){ return !i.categoryId; });
+  var sortedCats = state.categories.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); });
+
+  var trayWrap = document.getElementById("unsorted-items");
+  trayWrap.innerHTML = "";
+  document.getElementById("unsorted-empty").classList.toggle("hidden", unsorted.length > 0);
+  unsorted.forEach(function(it){
+    var note = el("div", { class:"note", "data-item-id": it.id, tabindex:"0" });
+    var textSpan = el("span", { text: it.text });
+    note.appendChild(textSpan);
+    var fb = el("div", { class:"fallback-row" });
+    sortedCats.forEach(function(cat, idx){
+      var c = colorFor(idx);
+      var chip = el("button", { type:"button", class:"chip-mini", style:"background:"+c.bg+";color:"+c.text, text: cat.name });
+      chip.addEventListener("click", function(ev){ ev.stopPropagation(); assignItem(it.id, cat.id); });
+      fb.appendChild(chip);
+    });
+    var discard = el("button", { type:"button", class:"note-discard", text:"Remove" });
+    discard.addEventListener("click", function(ev){ ev.stopPropagation(); deleteItem(it.id); });
+    fb.appendChild(discard);
+    note.appendChild(fb);
+    wireDrag(note, it.id);
+    trayWrap.appendChild(note);
+  });
+
+  var board = document.getElementById("board");
+  board.innerHTML = "";
+  sortedCats.forEach(function(cat, idx){
+    var c = colorFor(idx);
+    var rot = rotFor(idx);
+    var inCat = state.items.filter(function(i){ return i.categoryId === cat.id; });
+    var card = el("div", {
+      class:"cat-card", "data-cat-id": cat.id,
+      style:"background:"+c.bg+";color:"+c.text+";transform:rotate("+rot+"deg)"
+    });
+    var head = el("div", { class:"head" });
+    head.appendChild(el("span", { class:"name", text: cat.name }));
+    head.appendChild(el("span", { class:"count", text:String(inCat.length) }));
+    var delBtn = el("button", { type:"button", class:"del", "aria-label":"Delete category" });
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/></svg>';
+    delBtn.addEventListener("click", function(){
+      confirmingCategoryId = (confirmingCategoryId === cat.id) ? null : cat.id;
+      render();
+    });
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    if (confirmingCategoryId === cat.id){
+      var confirm = el("div", { class:"confirm" });
+      confirm.appendChild(el("span", { text:"Delete \u201c"+cat.name+"\u201d? "+inCat.length+" item(s) go back to Unsorted." }));
+      var yes = el("button", { type:"button", class:"btn btn--ghost", style:"border-color:rgba(0,0,0,.3)", text:"Delete" });
+      yes.addEventListener("click", function(){ confirmingCategoryId = null; deleteCategory(cat.id); });
+      var no = el("button", { type:"button", class:"btn btn--ghost", style:"border-color:rgba(0,0,0,.3)", text:"Cancel" });
+      no.addEventListener("click", function(){ confirmingCategoryId = null; render(); });
+      confirm.appendChild(yes); confirm.appendChild(no);
+      card.appendChild(confirm);
+    }
+
+    var itemsWrap = el("div", { class:"items" });
+    if (!inCat.length){
+      itemsWrap.appendChild(el("div", { class:"empty", text:"Drop something here." }));
+    } else {
+      inCat.forEach(function(it){
+        var row = el("div", { class:"item-row" });
+        row.appendChild(el("span", { text: it.text }));
+        var undoBtn = el("button", { type:"button", "aria-label":"Move back to unsorted" });
+        undoBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9H4V6M4 9a8 8 0 1 1 2 5.3"/></svg>';
+        undoBtn.addEventListener("click", function(){ assignItem(it.id, null); });
+        var delBtn2 = el("button", { type:"button", "aria-label":"Delete item" });
+        delBtn2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/></svg>';
+        delBtn2.addEventListener("click", function(){ deleteItem(it.id); });
+        row.appendChild(undoBtn); row.appendChild(delBtn2);
+        itemsWrap.appendChild(row);
+      });
+    }
+    card.appendChild(itemsWrap);
+    board.appendChild(card);
+  });
+
+  var addCard = el("div", { class:"cat-add" });
+  if (addingCategory){
+    var form = el("form", { class:"cat-add__form" });
+    var input = el("input", { type:"text", placeholder:"Category name", autocomplete:"off" });
+    form.appendChild(input);
+    var row = el("div", { class:"row" });
+    var addBtn = el("button", { type:"submit", class:"btn btn--primary", text:"Add" });
+    var cancelBtn = el("button", { type:"button", class:"btn btn--ghost", text:"Cancel" });
+    cancelBtn.addEventListener("click", function(){ addingCategory = false; render(); });
+    row.appendChild(addBtn); row.appendChild(cancelBtn);
+    form.appendChild(row);
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var name = input.value.trim();
+      if (!name) return;
+      addingCategory = false;
+      addCategory(name);
+    });
+    addCard.appendChild(form);
+    board.appendChild(addCard);
+    input.focus();
+  } else {
+    var trigger = el("button", { type:"button", class:"cat-add__btn" });
+    trigger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add a category</span>';
+    trigger.addEventListener("click", function(){ addingCategory = true; render(); });
+    addCard.appendChild(trigger);
+    board.appendChild(addCard);
+  }
+}
+
+/* ---------- drag to sort (pointer events: mouse + touch) ---------- */
+function wireDrag(noteEl, itemId){
+  var startX, startY, moved, origParent, ghost;
+  noteEl.addEventListener("pointerdown", function(ev){
+    if (ev.button !== undefined && ev.button !== 0) return;
+    startX = ev.clientX; startY = ev.clientY; moved = false;
+    var rect = noteEl.getBoundingClientRect();
+    var offsetX = ev.clientX - rect.left, offsetY = ev.clientY - rect.top;
+    noteEl.setPointerCapture(ev.pointerId);
+
+    function onMove(e){
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx,dy) > 8){
+        moved = true;
+        dragging = itemId;
+        noteEl.classList.add("dragging");
+        noteEl.style.left = (rect.left) + "px";
+        noteEl.style.top = (rect.top) + "px";
+        noteEl.style.width = rect.width + "px";
+      }
+      if (moved){
+        noteEl.style.left = (e.clientX - offsetX) + "px";
+        noteEl.style.top = (e.clientY - offsetY) + "px";
+        document.querySelectorAll(".cat-card").forEach(function(card){
+          var r = card.getBoundingClientRect();
+          var over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          card.classList.toggle("drop-hover", over);
+        });
+      }
+    }
+    function onUp(e){
+      noteEl.removeEventListener("pointermove", onMove);
+      noteEl.removeEventListener("pointerup", onUp);
+      noteEl.removeEventListener("pointercancel", onUp);
+      if (moved){
+        noteEl.classList.remove("dragging");
+        noteEl.style.left = ""; noteEl.style.top = ""; noteEl.style.width = "";
+        var dropCat = null;
+        document.querySelectorAll(".cat-card").forEach(function(card){
+          if (card.classList.contains("drop-hover")) dropCat = card.getAttribute("data-cat-id");
+          card.classList.remove("drop-hover");
+        });
+        dragging = null;
+        if (dropCat){
+          assignItem(itemId, dropCat);
+        } else {
+          render();
+        }
+      } else {
+        noteEl.classList.toggle("show-fallback");
+      }
+    }
+    noteEl.addEventListener("pointermove", onMove);
+    noteEl.addEventListener("pointerup", onUp);
+    noteEl.addEventListener("pointercancel", onUp);
+  });
+}
+
+/* ---------- wiring ---------- */
+function wireAppEvents(){
+  document.getElementById("capture-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = document.getElementById("capture-input");
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    addItem(text);
+    burstConfetti();
+  });
+
+  var titleView = document.getElementById("title-view");
+  var titleEdit = document.getElementById("title-edit");
+  titleView.addEventListener("click", function(){
+    titleEdit.value = state.title;
+    titleView.classList.add("hidden");
+    titleEdit.classList.remove("hidden");
+    titleEdit.focus();
+    titleEdit.select();
+  });
+  function commitTitle(){
+    titleEdit.classList.add("hidden");
+    titleView.classList.remove("hidden");
+    var v = titleEdit.value.trim();
+    if (v && v !== state.title) renameList(v);
+  }
+  titleEdit.addEventListener("blur", commitTitle);
+  titleEdit.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ ev.preventDefault(); titleEdit.blur(); }
+    if (ev.key === "Escape"){ titleEdit.value = state.title; titleEdit.blur(); }
+  });
+
+  document.getElementById("share-btn").addEventListener("click", async function(){
+    var url = listUrl();
+    document.getElementById("share-panel").classList.remove("hidden");
+    document.getElementById("sync-code").textContent = url;
+    try {
+      if (navigator.share) {
+        await navigator.share({title: state.title || "Noura and Bassem's list", text:"Join our list:", url:url});
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        showBanner("Share link copied.", false);
+      }
+    } catch(e) {
+      /* User cancelled the share sheet; nothing to do. */
+    }
+  });
+}
+
+initGate();
+})();
+</script>
+</body>
+</html>
